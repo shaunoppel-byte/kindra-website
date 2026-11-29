@@ -14,17 +14,17 @@ export function mountPayFastHandoff({checkoutResponse,anchor,message,buttonClass
    for(const [key,value] of Object.entries(redirect.fields)){if(typeof value!=='string')throw Error('Invalid payment field');const input=document.createElement('input');input.type='hidden';input.name=key;input.value=value;form.appendChild(input);}
    anchor.after(form);usedAnchors.add(anchor);anchor.disabled=true;message('Your checkout is prepared. Select Continue to PayFast below to review your payment.');
    const proceed=document.createElement('button');proceed.type='submit';proceed.className=buttonClass;proceed.textContent='Continue to PayFast';form.appendChild(proceed);
-   let handoffTimer,blocked=false;
+   let handoffTimer,blocked=false,submitted=false;
    const onViolation=event=>{
     if(event.disposition==='report')return;
     if(event.effectiveDirective==='form-action'||event.violatedDirective==='form-action'){
      blocked=true;clearTimeout(handoffTimer);
      let host='unavailable';try{const url=new URL(event.blockedURI);if(url.protocol==='https:'&&/^[a-z0-9.-]{1,253}$/.test(url.hostname))host=url.hostname;}catch{}
-     message('Browser security policy blocked the payment handover (destination host: '+host+'). Please check My KINDELORA before attempting another checkout.');
+     message('Browser security policy blocked the payment handover (destination host: '+host+'). Please check your account before attempting another checkout.');
     }
    };
    document.addEventListener('securitypolicyviolation',onViolation);
-   form.addEventListener('submit',()=>{proceed.disabled=true;message('Opening PayFast for final payment review…');handoffTimer=setTimeout(()=>{if(!blocked)message('PayFast has not opened yet. Check My KINDELORA before starting another checkout.');},12000);},{once:true});
+   form.addEventListener('submit',event=>{if(submitted){event.preventDefault();return;}submitted=true;proceed.disabled=true;message('Opening PayFast for final payment review…');handoffTimer=setTimeout(()=>{if(!blocked)message('PayFast has not opened yet. Check your account before starting another checkout.');},12000);});
 
  return form;
 }
