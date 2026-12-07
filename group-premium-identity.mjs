@@ -26,8 +26,8 @@ export function attachPremiumIdentity({host,brand,accountHref,readVerifiedStatus
  function clear(){generation++;controller?.abort();win.clearTimeout(timer);card.hidden=true;tier.textContent='';state.textContent='';}
  async function refresh(){
   clear();if(disposed||doc.hidden||win.navigator.onLine===false)return;
-  const seq=generation;controller=new AbortController();const signal=controller.signal;
-  const deadline=win.setTimeout(()=>controller?.abort(),8000);
+  const seq=generation;controller=new AbortController();const current=controller,signal=current.signal;
+  const deadline=win.setTimeout(()=>current.abort(),8000);
   try{
    const data=await readVerifiedStatus({signal});
    if(disposed||seq!==generation||signal.aborted||doc.hidden||win.navigator.onLine===false)return;
