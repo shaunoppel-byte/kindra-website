@@ -1,0 +1,24 @@
+name: Group verified premium membership contract
+on:
+  pull_request:
+    paths:
+      - 'group-premium-identity*'
+      - 'GROUP_PREMIUM_MEMBERSHIP_STANDARD.md'
+      - '.github/workflows/group-premium-membership-qa.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'group-premium-identity*'
+      - 'GROUP_PREMIUM_MEMBERSHIP_STANDARD.md'
+      - '.github/workflows/group-premium-membership-qa.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test group-premium-identity.test.mjs
