@@ -109,3 +109,11 @@ test('SEO metadata and crawler files reflect the actual public website', () => {
   assert.match(robots, /Sitemap: https:\/\/shaunoppel-byte\.github\.io\/kindra-website\/sitemap\.xml/);
   assert.match(sitemap, /<loc>https:\/\/shaunoppel-byte\.github\.io\/kindra-website\/<\/loc>/);
 });
+
+;require('node:test')('GP-21 Maya branding retains accurate availability disclosure',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+ const assert=require('node:assert/strict');
+ for(const phrase of ["a more thoughtful kind of digital companionship","Maya, KINDRA's fictional digital companion, smiling warmly in a cream sweater","Interactive AI companionship is in development and is not yet publicly available."])assert.ok(html.includes(phrase),phrase);
+ assert.ok(!html.includes('a more thoughtful kind of AI companionship'));
+ assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','GROUP_ARCHITECTURE_PRINCIPLES.md'),'utf8'),/GP-21 — Benefit-led customer-facing terminology/);
+});
